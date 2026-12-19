@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: kindred-support-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm run start -w server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: CLIENT_ORIGIN
+        fromService:
+          type: web
+          name: kindred-support-web
+          property: host
+  - type: web
+    name: kindred-support-web
+    runtime: static
+    plan: free
+    buildCommand: npm ci && npm run build -w client
+    staticPublishPath: ./client/dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: kindred-support-api
+          property: host
