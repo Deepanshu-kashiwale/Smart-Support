@@ -21,7 +21,7 @@ services:
         fromService:
           type: web
           name: kindred-support-web
-          property: host
+          envVarKey: RENDER_EXTERNAL_URL
   - type: web
     name: kindred-support-web
     runtime: static
@@ -33,4 +33,4 @@ services:
         fromService:
           type: web
           name: kindred-support-api
-          property: host
+          envVarKey: RENDER_EXTERNAL_URL
