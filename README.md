@@ -38,6 +38,12 @@ Leave `GEMINI_API_KEY` empty, restart the server, and submit a message. It is pe
 
 The root `render.yaml` defines a Render API service and static frontend. Connect the GitHub repository in Render and create the Blueprint. During setup, provide `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `GEMINI_API_KEY`; Render wires the frontend API URL and backend CORS origin between the services. These values stay server-side. Run `server/schema.sql` in the Supabase SQL Editor first. Do not add secret keys to frontend variables or commit `.env`.
 
+### Deploy frontend and API as separate Vercel projects
+
+- Frontend project root: `client`. Set `VITE_API_URL` to the API project's public origin, for example `https://your-api.vercel.app` (the client appends `/api`).
+- API project root: `server`. Vercel detects the Express app exported from `src/index.js`. Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, and `CLIENT_ORIGIN` on the API project. `CLIENT_ORIGIN` must match the frontend origin exactly, such as `https://your-site.vercel.app`.
+- Add the variables to Vercel's Production environment and redeploy both projects after changing them.
+
 Alternatively, deploy the API using `npm ci` and `npm run start -w server`, and the frontend using `npm ci` and `npm run build -w client` (publish `client/dist`). Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `CLIENT_ORIGIN`, and `VITE_API_URL` in the hosting environments.
 
 ## Bug fixed

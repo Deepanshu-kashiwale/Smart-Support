@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 dotenv.config({ path: fileURLToPath(new URL('../../.env', import.meta.url)) });
 import express from 'express';
 import cors from 'cors';
@@ -21,9 +22,12 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Something went wrong. Please try again.' });
 });
 
-if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-  console.error('[startup] SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.');
-  process.exit(1);
-}
+const missingConfig = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'].filter((key) => !process.env[key]);
+if (missingConfig.length) console.error(`[api] Missing server environment variables: ${missingConfig.join(', ')}`);
 
-app.listen(port, () => console.log(`[api] Listening on port ${port}`));
+// Vercel imports this Express app as a function; Render/local Node run this file directly.
+const currentFile = fileURLToPath(import.meta.url);
+const invokedFile = process.argv[1] ? path.resolve(process.argv[1]) : '';
+if (invokedFile === currentFile) app.listen(port, () => console.log(`[api] Listening on port ${port}`));
+
+export default app;
