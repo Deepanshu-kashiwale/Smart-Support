@@ -12,6 +12,11 @@ const port = process.env.PORT || 4000;
 
 app.use(cors({ origin: process.env.CLIENT_ORIGIN?.split(',') || true }));
 app.use(express.json({ limit: '32kb' }));
+app.get('/', (_req, res) => res.json({
+  service: 'Kindred Support API',
+  message: 'API is running.',
+  endpoints: { health: '/api/health', inquiries: '/api/inquiries' }
+}));
 app.get('/api/health', async (_req, res) => {
   try { await databaseHealth(); res.json({ status: 'ok', database: 'connected' }); }
   catch { res.status(503).json({ status: 'error', database: 'disconnected' }); }
