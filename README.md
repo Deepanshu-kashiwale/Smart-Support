@@ -17,7 +17,7 @@ The LLM output is schema-checked before it can be saved. A missing key, request 
 
 ## Run locally
 
-1. Create a Supabase project. In its **SQL Editor**, run [`server/schema.sql`](server/schema.sql) to create the persistent table and indexes.
+1. Create a Supabase project. In its **SQL Editor**, run [`server/schema.sql`](server/schema.sql) to create the persistent table, indexes, and the `service_role` grants needed by the API. Re-run it after changing the schema; it is safe to apply again.
 2. From **Project Settings → API**, copy the Project URL and server-side secret key. Set them as `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env`. Add `GEMINI_API_KEY` for AI classification (it can stay blank to try fallback behavior).
 3. From the repository root, run `npm install`.
 4. Run `npm run dev`. The Vite UI is at `http://localhost:5173`; the API is at `http://localhost:4000`.
