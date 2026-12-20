@@ -1,36 +1,32 @@
-const tableUrl = () => `${process.env.SUPABASE_URL?.replace(/\/$/, '')}/rest/v1/inquiries`;
+import pg from 'pg';
 
-function headers(extra = {}) {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  return { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...extra };
-}
-
-async function request(url, options = {}) {
-  const response = await fetch(url, { ...options, headers: headers(options.headers) });
-  if (!response.ok) {
-    const details = await response.text().catch(() => '');
-    throw new Error(`Supabase request failed (${response.status}): ${details.slice(0, 300)}`);
-  }
-  return response.status === 204 ? [] : response.json();
-}
+const { Pool } = pg;
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: process.env.VERCEL ? 3 : 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000
+});
 
 export async function databaseHealth() {
-  await request(`${tableUrl()}?select=id&limit=1`);
+  await pool.query('SELECT 1');
   return true;
 }
 
 export async function listInquiries() {
-  return request(`${tableUrl()}?select=*&order=created_at.desc&limit=500`);
+  const { rows } = await pool.query('SELECT * FROM inquiries ORDER BY created_at DESC LIMIT 500');
+  return rows;
 }
 
 export async function createInquiry(values) {
-  const [row] = await request(tableUrl(), { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(values) });
-  return row;
+  const { rows } = await pool.query(`INSERT INTO inquiries (name, email, phone, message, category, urgency, summary, suggested_reply, triage_mode)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`, [values.name, values.email, values.phone, values.message, values.category, values.urgency, values.summary, values.suggested_reply, values.triage_mode]);
+  return rows[0];
 }
 
 export async function updateInquiryStatus(id, status) {
-  const rows = await request(`${tableUrl()}?id=eq.${encodeURIComponent(id)}&select=*`, {
-    method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ status, updated_at: new Date().toISOString() })
-  });
+  const { rows } = await pool.query('UPDATE inquiries SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING *', [status, id]);
   return rows[0] || null;
 }
+
+export default pool;

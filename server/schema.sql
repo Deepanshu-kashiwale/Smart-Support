@@ -14,8 +14,5 @@ CREATE TABLE IF NOT EXISTS inquiries (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-ALTER TABLE inquiries ENABLE ROW LEVEL SECURITY;
-GRANT USAGE ON SCHEMA public TO service_role;
-GRANT SELECT, INSERT, UPDATE ON TABLE public.inquiries TO service_role;
 CREATE INDEX IF NOT EXISTS inquiries_created_at_idx ON inquiries (created_at DESC);
 CREATE INDEX IF NOT EXISTS inquiries_status_idx ON inquiries (status);

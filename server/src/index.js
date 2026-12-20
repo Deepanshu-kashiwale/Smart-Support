@@ -1,7 +1,6 @@
-import dotenv from 'dotenv';
+import './env.js';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-dotenv.config({ path: fileURLToPath(new URL('../../.env', import.meta.url)) });
 import express from 'express';
 import cors from 'cors';
 import { databaseHealth } from './db.js';
@@ -10,7 +9,9 @@ import inquiryRoutes from './routes/inquiries.js';
 const app = express();
 const port = process.env.PORT || 4000;
 
-app.use(cors({ origin: process.env.CLIENT_ORIGIN?.split(',') || true }));
+const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+  .split(',').map((origin) => origin.trim()).filter(Boolean);
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: '32kb' }));
 app.get('/', (_req, res) => res.json({
   service: 'Kindred Support API',
@@ -27,8 +28,7 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Something went wrong. Please try again.' });
 });
 
-const missingConfig = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'].filter((key) => !process.env[key]);
-if (missingConfig.length) console.error(`[api] Missing server environment variables: ${missingConfig.join(', ')}`);
+if (!process.env.DATABASE_URL) console.error('[api] Missing server environment variable: DATABASE_URL');
 
 // Vercel imports this Express app as a function; Render/local Node run this file directly.
 const currentFile = fileURLToPath(import.meta.url);
